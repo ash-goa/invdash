@@ -19,7 +19,7 @@ export interface AuthUser {
  */
 export function generateToken(userId: string): string {
   return jwt.sign({ id: userId }, JWT_SECRET, {
-    expiresIn: JWT_EXPIRE,
+    expiresIn: JWT_EXPIRE as any,
   });
 }
 
@@ -32,7 +32,7 @@ export async function getUserFromToken(token: string): Promise<AuthUser | null> 
     await connectDB();
     const user = await User.findById(decoded.id).select('-password');
     if (!user) return null;
-    return user.toObject() as AuthUser;
+    return user.toObject() as unknown as AuthUser;
   } catch (error) {
     return null;
   }
@@ -45,7 +45,7 @@ export async function protectRoute(
   request: NextRequest
 ): Promise<{ user: AuthUser } | NextResponse> {
   const authHeader = request.headers.get('authorization');
-  
+
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return NextResponse.json(
       { success: false, message: 'Access denied. No token provided.' },

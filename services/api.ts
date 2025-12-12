@@ -96,7 +96,7 @@ export const firAPI = {
     const queryString = queryParams.toString();
     const url = queryString ? `/firs?${queryString}` : '/firs';
     
-    return apiRequest(url);
+    return apiRequest<any[]>(url);
   },
 
   getFIR: async (id: string) => {

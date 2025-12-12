@@ -37,7 +37,7 @@ export interface IFIR extends Document {
   disposalStatus: 'Registered' | 'Chargesheeted' | 'Finalized';
   disposalDate?: Date;
   disposalDueDate?: Date;
-  
+
   // New fields
   ioName: string;
   ioMobile: string;
@@ -49,7 +49,7 @@ export interface IFIR extends Document {
   crpiCollected: 'Yes' | 'No';
   nafisCollected: 'Yes' | 'No';
   disposal: IDisposal;
-  
+
   // Existing fields
   createdBy?: mongoose.Types.ObjectId | null;
   assignedTo?: mongoose.Types.ObjectId | null;
@@ -59,13 +59,13 @@ export interface IFIR extends Document {
     addedAt: Date;
   }>;
   isActive: boolean;
-  
+
   // Virtuals
   daysRemaining?: number;
   disposalUrgencyStatus?: string;
   urgencyStatusColor?: string;
   disposalStatusColor?: string;
-  
+
   // Timestamps
   createdAt: Date;
   updatedAt: Date;
@@ -115,7 +115,7 @@ const firSchema = new Schema<IFIR>({
     type: Date,
     required: [true, 'Filing Date is required'],
     validate: {
-      validator: function(date: Date) {
+      validator: function (date: Date) {
         return date <= new Date();
       },
       message: 'Filing date cannot be in the future'
@@ -140,7 +140,7 @@ const firSchema = new Schema<IFIR>({
     type: Date,
     default: null
   },
-  
+
   // New fields
   ioName: {
     type: String,
@@ -216,7 +216,7 @@ const firSchema = new Schema<IFIR>({
       default: null
     }
   },
-  
+
   // Existing fields (optional since auth removed)
   createdBy: {
     type: Schema.Types.ObjectId,
@@ -273,7 +273,7 @@ firSchema.index({ filingDate: 1, disposalStatus: 1 });
 firSchema.index({ disposalDueDate: 1, disposalStatus: 1 });
 
 // Virtual for days remaining
-firSchema.virtual('daysRemaining').get(function() {
+firSchema.virtual('daysRemaining').get(function () {
   if (!this.disposalDueDate) return null;
   const today = new Date();
   const diffTime = this.disposalDueDate.getTime() - today.getTime();
@@ -281,10 +281,10 @@ firSchema.virtual('daysRemaining').get(function() {
 });
 
 // Virtual for disposal urgency status
-firSchema.virtual('disposalUrgencyStatus').get(function() {
+firSchema.virtual('disposalUrgencyStatus').get(function () {
   const days = this.daysRemaining;
-  if (days === null) return 'Unknown';
-  
+  if (days === null || days === undefined) return 'Unknown';
+
   if (days > 15) return 'Safe';
   if (days >= 10) return 'Yellow';
   if (days >= 5) return 'Orange';
@@ -293,7 +293,7 @@ firSchema.virtual('disposalUrgencyStatus').get(function() {
 });
 
 // Virtual for urgency status color
-firSchema.virtual('urgencyStatusColor').get(function() {
+firSchema.virtual('urgencyStatusColor').get(function () {
   const colors: Record<string, string> = {
     'Safe': 'green',
     'Yellow': 'yellow',
@@ -306,7 +306,7 @@ firSchema.virtual('urgencyStatusColor').get(function() {
 });
 
 // Virtual for disposal status color
-firSchema.virtual('disposalStatusColor').get(function() {
+firSchema.virtual('disposalStatusColor').get(function () {
   const colors: Record<string, string> = {
     'Registered': 'blue',
     'Chargesheeted': 'green',
@@ -316,7 +316,7 @@ firSchema.virtual('disposalStatusColor').get(function() {
 });
 
 // Pre-save middleware to calculate disposalDueDate
-firSchema.pre('save', function(next) {
+firSchema.pre('save', function (next) {
   if (this.isNew && this.filingDate && !this.disposalDueDate) {
     const dueDate = new Date(this.filingDate);
     dueDate.setDate(dueDate.getDate() + this.seriousnessDays);
@@ -326,7 +326,7 @@ firSchema.pre('save', function(next) {
 });
 
 // Pre-save middleware to validate disposal date
-firSchema.pre('save', function(next) {
+firSchema.pre('save', function (next) {
   if (this.disposalDate && this.disposalDate < this.filingDate) {
     return next(new Error('Disposal date cannot be before filing date'));
   }

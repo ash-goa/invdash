@@ -67,7 +67,7 @@ export default function FIRTable({ firs, onRefresh }: FIRTableProps) {
       // Ensure ID is a string
       const firId = typeof fir._id === 'string' ? fir._id : (fir._id as any)?.toString?.() || String(fir._id);
       setUpdating(firId);
-      
+
       // Optimistically update local state
       setLocalFirs(prev => prev.map(f => {
         const fId = typeof f._id === 'string' ? f._id : (f._id as any)?.toString?.() || String(f._id);
@@ -75,7 +75,7 @@ export default function FIRTable({ firs, onRefresh }: FIRTableProps) {
       }));
 
       const response = await firAPI.updateFIR(firId, { [field]: value });
-      
+
       if (!response.success) {
         // Revert on error
         setLocalFirs(firs);
@@ -131,137 +131,68 @@ export default function FIRTable({ firs, onRefresh }: FIRTableProps) {
             // Ensure ID is always a string
             const firId = typeof fir._id === 'string' ? fir._id : String(fir._id);
             return (
-            <tr key={firId} className="border-b hover:bg-muted/30">
-              {/* FIR Number */}
-              <td className="px-3 py-2 font-medium">{fir.firNumber}</td>
+              <tr key={firId} className="border-b hover:bg-muted/30">
+                {/* FIR Number */}
+                <td className="px-3 py-2 font-medium">{fir.firNumber}</td>
 
-              {/* Sections */}
-              <td className="px-3 py-2">
-                <div className="flex flex-wrap gap-1 max-w-xs">
-                  {fir.sections?.map((s, i) => (
-                    <span key={i} className="text-xs bg-accent px-1.5 py-0.5 rounded">
-                      {s.act} {s.section} ({s.offenseSummary})
-                    </span>
-                  ))}
-                </div>
-              </td>
+                {/* Sections */}
+                <td className="px-3 py-2">
+                  <div className="flex flex-wrap gap-1 max-w-xs">
+                    {fir.sections?.map((s, i) => (
+                      <span key={i} className="text-xs bg-accent px-1.5 py-0.5 rounded">
+                        {s.act} {s.section} ({s.offenseSummary})
+                      </span>
+                    ))}
+                  </div>
+                </td>
 
-              {/* Police Station */}
-              <td className="px-3 py-2">{fir.policeStation}</td>
+                {/* Police Station */}
+                <td className="px-3 py-2">{fir.policeStation}</td>
 
-              {/* Date of Registration */}
-              <td className="px-3 py-2">{formatDate(fir.filingDate)}</td>
+                {/* Date of Registration */}
+                <td className="px-3 py-2">{formatDate(fir.filingDate)}</td>
 
-              {/* IO Name */}
-              <td className="px-3 py-2">
-                <Input
-                  value={fir.ioName}
-                  onChange={(e) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, ioName: e.target.value } : f
-                    ));
-                  }}
-                  onBlur={(e) => updateField(firId, 'ioName', e.target.value)}
-                  className="h-8 w-32 text-sm"
-                  disabled={updating === firId}
-                />
-              </td>
-
-              {/* IO Mobile */}
-              <td className="px-3 py-2">
-                <Input
-                  value={fir.ioMobile}
-                  onChange={(e) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, ioMobile: e.target.value } : f
-                    ));
-                  }}
-                  onBlur={(e) => updateField(firId, 'ioMobile', e.target.value)}
-                  className="h-8 w-28 text-sm"
-                  maxLength={10}
-                  disabled={updating === firId}
-                />
-              </td>
-
-              {/* Time Limit */}
-              <td className="px-3 py-2">
-                <Select
-                  value={fir.seriousnessDays.toString()}
-                  onValueChange={(v) => {
-                    const newValue = parseInt(v);
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, seriousnessDays: newValue } : f
-                    ));
-                    updateField(firId, 'seriousnessDays', newValue);
-                  }}
-                  disabled={updating === firId}
-                >
-                  <SelectTrigger className="h-8 w-20 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="60">60</SelectItem>
-                    <SelectItem value="90">90</SelectItem>
-                  </SelectContent>
-                </Select>
-              </td>
-
-              {/* SOC Visit */}
-              <td className="px-3 py-2">
-                <Select
-                  value={fir.socVisit || 'Not Visited'}
-                  onValueChange={(v) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, socVisit: v as 'Visited' | 'Not Visited' } : f
-                    ));
-                    updateField(firId, 'socVisit', v);
-                  }}
-                  disabled={updating === firId}
-                >
-                  <SelectTrigger className="h-8 w-28 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Visited">Visited</SelectItem>
-                    <SelectItem value="Not Visited">Not Visited</SelectItem>
-                  </SelectContent>
-                </Select>
-              </td>
-
-              {/* FSL Visit */}
-              <td className="px-3 py-2">
-                <Select
-                  value={fir.fslVisit || 'Not Required'}
-                  onValueChange={(v) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, fslVisit: v as 'Yes' | 'No' | 'Not Required' } : f
-                    ));
-                    updateField(firId, 'fslVisit', v);
-                  }}
-                  disabled={updating === firId}
-                >
-                  <SelectTrigger className="h-8 w-32 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Yes">Yes</SelectItem>
-                    <SelectItem value="No">No</SelectItem>
-                    <SelectItem value="Not Required">Not Required</SelectItem>
-                  </SelectContent>
-                </Select>
-              </td>
-
-              {/* ESakshay ID Created */}
-              <td className="px-3 py-2">
-                <div className="flex flex-col gap-1">
-                  <Select
-                    value={fir.esakshayIdCreated?.status || 'NO'}
-                    onValueChange={(v) => {
-                      const newValue = { status: v, date: v === 'Yes' ? (fir.esakshayIdCreated?.date || '') : undefined };
-                      setLocalFirs(prev => prev.map(f => 
-                        f._id === fir._id ? { ...f, esakshayIdCreated: newValue } : f
+                {/* IO Name */}
+                <td className="px-3 py-2">
+                  <Input
+                    value={fir.ioName}
+                    onChange={(e) => {
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, ioName: e.target.value } : f
                       ));
-                      updateField(firId, 'esakshayIdCreated', newValue);
+                    }}
+                    onBlur={(e) => updateField(firId, 'ioName', e.target.value)}
+                    className="h-8 w-32 text-sm"
+                    disabled={updating === firId}
+                  />
+                </td>
+
+                {/* IO Mobile */}
+                <td className="px-3 py-2">
+                  <Input
+                    value={fir.ioMobile}
+                    onChange={(e) => {
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, ioMobile: e.target.value } : f
+                      ));
+                    }}
+                    onBlur={(e) => updateField(firId, 'ioMobile', e.target.value)}
+                    className="h-8 w-28 text-sm"
+                    maxLength={10}
+                    disabled={updating === firId}
+                  />
+                </td>
+
+                {/* Time Limit */}
+                <td className="px-3 py-2">
+                  <Select
+                    value={fir.seriousnessDays.toString()}
+                    onValueChange={(v) => {
+                      const newValue = parseInt(v) as 60 | 90;
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, seriousnessDays: newValue } : f
+                      ));
+                      updateField(firId, 'seriousnessDays', newValue);
                     }}
                     disabled={updating === firId}
                   >
@@ -269,150 +200,106 @@ export default function FIRTable({ firs, onRefresh }: FIRTableProps) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Yes">Yes</SelectItem>
-                      <SelectItem value="NO">NO</SelectItem>
+                      <SelectItem value="60">60</SelectItem>
+                      <SelectItem value="90">90</SelectItem>
                     </SelectContent>
                   </Select>
-                  {fir.esakshayIdCreated?.status === 'Yes' && (
-                    <Input
-                      type="date"
-                      value={fir.esakshayIdCreated?.date ? (typeof fir.esakshayIdCreated.date === 'string' ? fir.esakshayIdCreated.date.split('T')[0] : new Date(fir.esakshayIdCreated.date).toISOString().split('T')[0]) : ''}
-                      onChange={(e) => {
-                        const newValue = { status: 'Yes', date: e.target.value };
-                        setLocalFirs(prev => prev.map(f => 
-                          f._id === fir._id ? { ...f, esakshayIdCreated: newValue } : f
-                        ));
-                        updateField(firId, 'esakshayIdCreated', newValue);
-                      }}
-                      className="h-7 w-full text-xs"
-                      disabled={updating === firId}
-                    />
-                  )}
-                </div>
-              </td>
+                </td>
 
-              {/* ESakshay Linked */}
-              <td className="px-3 py-2">
-                <Select
-                  value={fir.esakshayLinked || 'No'}
-                  onValueChange={(v) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, esakshayLinked: v as 'Yes' | 'No' } : f
-                    ));
-                    updateField(firId, 'esakshayLinked', v);
-                  }}
-                  disabled={updating === firId}
-                >
-                  <SelectTrigger className="h-8 w-20 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Yes">Yes</SelectItem>
-                    <SelectItem value="No">No</SelectItem>
-                  </SelectContent>
-                </Select>
-              </td>
-
-              {/* Accused Arrested */}
-              <td className="px-3 py-2">
-                <div className="flex flex-col gap-1">
+                {/* SOC Visit */}
+                <td className="px-3 py-2">
                   <Select
-                    value={fir.accusedArrested?.status || 'Not Required'}
+                    value={fir.socVisit || 'Not Visited'}
                     onValueChange={(v) => {
-                      const newValue = { status: v, date: v === 'Yes' ? (fir.accusedArrested?.date || '') : undefined };
-                      setLocalFirs(prev => prev.map(f => 
-                        f._id === fir._id ? { ...f, accusedArrested: newValue } : f
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, socVisit: v as 'Visited' | 'Not Visited' } : f
                       ));
-                      updateField(firId, 'accusedArrested', newValue);
+                      updateField(firId, 'socVisit', v);
                     }}
                     disabled={updating === firId}
                   >
-                    <SelectTrigger className="h-8 w-36 text-sm">
+                    <SelectTrigger className="h-8 w-28 text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Visited">Visited</SelectItem>
+                      <SelectItem value="Not Visited">Not Visited</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </td>
+
+                {/* FSL Visit */}
+                <td className="px-3 py-2">
+                  <Select
+                    value={fir.fslVisit || 'Not Required'}
+                    onValueChange={(v) => {
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, fslVisit: v as 'Yes' | 'No' | 'Not Required' } : f
+                      ));
+                      updateField(firId, 'fslVisit', v);
+                    }}
+                    disabled={updating === firId}
+                  >
+                    <SelectTrigger className="h-8 w-32 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Yes">Yes</SelectItem>
-                      <SelectItem value="After Investigation">After Investigation</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
                       <SelectItem value="Not Required">Not Required</SelectItem>
                     </SelectContent>
                   </Select>
-                  {fir.accusedArrested?.status === 'Yes' && (
-                    <Input
-                      type="date"
-                      value={fir.accusedArrested?.date ? (typeof fir.accusedArrested.date === 'string' ? fir.accusedArrested.date.split('T')[0] : new Date(fir.accusedArrested.date).toISOString().split('T')[0]) : ''}
-                      onChange={(e) => {
-                        const newValue = { status: 'Yes', date: e.target.value };
-                        setLocalFirs(prev => prev.map(f => 
-                          f._id === fir._id ? { ...f, accusedArrested: newValue } : f
+                </td>
+
+                {/* ESakshay ID Created */}
+                <td className="px-3 py-2">
+                  <div className="flex flex-col gap-1">
+                    <Select
+                      value={fir.esakshayIdCreated?.status || 'NO'}
+                      onValueChange={(v) => {
+                        const newValue = { status: v as 'Yes' | 'NO', date: v === 'Yes' ? (fir.esakshayIdCreated?.date || '') : undefined };
+                        setLocalFirs(prev => prev.map(f =>
+                          f._id === fir._id ? { ...f, esakshayIdCreated: newValue } : f
                         ));
-                        updateField(firId, 'accusedArrested', newValue);
+                        updateField(firId, 'esakshayIdCreated', newValue);
                       }}
-                      className="h-7 w-full text-xs"
                       disabled={updating === firId}
-                    />
-                  )}
-                </div>
-              </td>
+                    >
+                      <SelectTrigger className="h-8 w-20 text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Yes">Yes</SelectItem>
+                        <SelectItem value="NO">NO</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {fir.esakshayIdCreated?.status === 'Yes' && (
+                      <Input
+                        type="date"
+                        value={fir.esakshayIdCreated?.date ? (typeof fir.esakshayIdCreated.date === 'string' ? fir.esakshayIdCreated.date.split('T')[0] : new Date(fir.esakshayIdCreated.date).toISOString().split('T')[0]) : ''}
+                        onChange={(e) => {
+                          const newValue = { status: 'Yes' as const, date: e.target.value };
+                          setLocalFirs(prev => prev.map(f =>
+                            f._id === fir._id ? { ...f, esakshayIdCreated: newValue } : f
+                          ));
+                          updateField(firId, 'esakshayIdCreated', newValue);
+                        }}
+                        className="h-7 w-full text-xs"
+                        disabled={updating === firId}
+                      />
+                    )}
+                  </div>
+                </td>
 
-              {/* CRPI Collected */}
-              <td className="px-3 py-2">
-                <Select
-                  value={fir.crpiCollected || 'No'}
-                  onValueChange={(v) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, crpiCollected: v as 'Yes' | 'No' } : f
-                    ));
-                    updateField(firId, 'crpiCollected', v);
-                  }}
-                  disabled={updating === firId}
-                >
-                  <SelectTrigger className="h-8 w-20 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Yes">Yes</SelectItem>
-                    <SelectItem value="No">No</SelectItem>
-                  </SelectContent>
-                </Select>
-              </td>
-
-              {/* NAFIS Collected */}
-              <td className="px-3 py-2">
-                <Select
-                  value={fir.nafisCollected || 'No'}
-                  onValueChange={(v) => {
-                    setLocalFirs(prev => prev.map(f => 
-                      f._id === fir._id ? { ...f, nafisCollected: v as 'Yes' | 'No' } : f
-                    ));
-                    updateField(firId, 'nafisCollected', v);
-                  }}
-                  disabled={updating === firId}
-                >
-                  <SelectTrigger className="h-8 w-20 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Yes">Yes</SelectItem>
-                    <SelectItem value="No">No</SelectItem>
-                  </SelectContent>
-                </Select>
-              </td>
-
-              {/* Disposal */}
-              <td className="px-3 py-2">
-                <div className="flex flex-col gap-1">
+                {/* ESakshay Linked */}
+                <td className="px-3 py-2">
                   <Select
-                    value={fir.disposal?.status || 'No'}
+                    value={fir.esakshayLinked || 'No'}
                     onValueChange={(v) => {
-                      const newValue = { 
-                        status: v, 
-                        date: v === 'Yes' ? (fir.disposal?.date || '') : undefined, 
-                        disposalStatus: v === 'Yes' ? (fir.disposal?.disposalStatus || 'Registered') : undefined 
-                      };
-                      setLocalFirs(prev => prev.map(f => 
-                        f._id === fir._id ? { ...f, disposal: newValue } : f
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, esakshayLinked: v as 'Yes' | 'No' } : f
                       ));
-                      updateField(firId, 'disposal', newValue);
+                      updateField(firId, 'esakshayLinked', v);
                     }}
                     disabled={updating === firId}
                   >
@@ -424,63 +311,176 @@ export default function FIRTable({ firs, onRefresh }: FIRTableProps) {
                       <SelectItem value="No">No</SelectItem>
                     </SelectContent>
                   </Select>
-                  {fir.disposal?.status === 'Yes' && (
-                    <>
+                </td>
+
+                {/* Accused Arrested */}
+                <td className="px-3 py-2">
+                  <div className="flex flex-col gap-1">
+                    <Select
+                      value={fir.accusedArrested?.status || 'Not Required'}
+                      onValueChange={(v) => {
+                        const newValue = { status: v as 'Yes' | 'After Investigation' | 'Not Required', date: v === 'Yes' ? (fir.accusedArrested?.date || '') : undefined };
+                        setLocalFirs(prev => prev.map(f =>
+                          f._id === fir._id ? { ...f, accusedArrested: newValue } : f
+                        ));
+                        updateField(firId, 'accusedArrested', newValue);
+                      }}
+                      disabled={updating === firId}
+                    >
+                      <SelectTrigger className="h-8 w-36 text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Yes">Yes</SelectItem>
+                        <SelectItem value="After Investigation">After Investigation</SelectItem>
+                        <SelectItem value="Not Required">Not Required</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {fir.accusedArrested?.status === 'Yes' && (
                       <Input
                         type="date"
-                        value={fir.disposal?.date ? (typeof fir.disposal.date === 'string' ? fir.disposal.date.split('T')[0] : new Date(fir.disposal.date).toISOString().split('T')[0]) : ''}
+                        value={fir.accusedArrested?.date ? (typeof fir.accusedArrested.date === 'string' ? fir.accusedArrested.date.split('T')[0] : new Date(fir.accusedArrested.date).toISOString().split('T')[0]) : ''}
                         onChange={(e) => {
-                          const newValue = { ...fir.disposal, date: e.target.value };
-                          setLocalFirs(prev => prev.map(f => 
-                            f._id === fir._id ? { ...f, disposal: newValue } : f
+                          const newValue = { status: 'Yes' as const, date: e.target.value };
+                          setLocalFirs(prev => prev.map(f =>
+                            f._id === fir._id ? { ...f, accusedArrested: newValue } : f
                           ));
-                          updateField(firId, 'disposal', newValue);
+                          updateField(firId, 'accusedArrested', newValue);
                         }}
                         className="h-7 w-full text-xs"
                         disabled={updating === firId}
                       />
-                      <Select
-                        value={fir.disposal?.disposalStatus || fir.disposalStatus || 'Registered'}
-                        onValueChange={(v) => {
-                          const newValue = { ...fir.disposal, disposalStatus: v };
-                          setLocalFirs(prev => prev.map(f => 
-                            f._id === fir._id ? { ...f, disposal: newValue } : f
-                          ));
-                          updateField(firId, 'disposal', newValue);
-                        }}
-                        disabled={updating === firId}
-                      >
-                        <SelectTrigger className="h-7 w-full text-xs">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Registered">Registered</SelectItem>
-                          <SelectItem value="Chargesheeted">Chargesheeted</SelectItem>
-                          <SelectItem value="Finalized">Finalized</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </>
-                  )}
-                </div>
-              </td>
+                    )}
+                  </div>
+                </td>
 
-              {/* Disposal Status */}
-              <td className="px-3 py-2">
-                <span className={cn(
-                  'inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold',
-                  fir.disposalStatus === 'Registered' && 'bg-amber-100 text-amber-800',
-                  fir.disposalStatus === 'Chargesheeted' && 'bg-blue-100 text-blue-800',
-                  fir.disposalStatus === 'Finalized' && 'bg-emerald-100 text-emerald-800'
-                )}>
-                  {fir.disposalStatus}
-                </span>
-              </td>
+                {/* CRPI Collected */}
+                <td className="px-3 py-2">
+                  <Select
+                    value={fir.crpiCollected || 'No'}
+                    onValueChange={(v) => {
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, crpiCollected: v as 'Yes' | 'No' } : f
+                      ));
+                      updateField(firId, 'crpiCollected', v);
+                    }}
+                    disabled={updating === firId}
+                  >
+                    <SelectTrigger className="h-8 w-20 text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </td>
 
-              {/* Days Remaining */}
-              <td className={cn('px-3 py-2 font-semibold', fir.daysRemaining !== null && fir.daysRemaining < 0 && 'text-destructive')}>
-                {fir.daysRemaining !== null ? fir.daysRemaining : '-'}
-              </td>
-            </tr>
+                {/* NAFIS Collected */}
+                <td className="px-3 py-2">
+                  <Select
+                    value={fir.nafisCollected || 'No'}
+                    onValueChange={(v) => {
+                      setLocalFirs(prev => prev.map(f =>
+                        f._id === fir._id ? { ...f, nafisCollected: v as 'Yes' | 'No' } : f
+                      ));
+                      updateField(firId, 'nafisCollected', v);
+                    }}
+                    disabled={updating === firId}
+                  >
+                    <SelectTrigger className="h-8 w-20 text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Yes">Yes</SelectItem>
+                      <SelectItem value="No">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </td>
+
+                {/* Disposal */}
+                <td className="px-3 py-2">
+                  <div className="flex flex-col gap-1">
+                    <Select
+                      value={fir.disposal?.status || 'No'}
+                      onValueChange={(v) => {
+                        const newValue = {
+                          status: v as 'Yes' | 'No',
+                          date: v === 'Yes' ? (fir.disposal?.date || '') : undefined,
+                          disposalStatus: v === 'Yes' ? (fir.disposal?.disposalStatus || 'Registered') : undefined
+                        };
+                        setLocalFirs(prev => prev.map(f =>
+                          f._id === fir._id ? { ...f, disposal: newValue } : f
+                        ));
+                        updateField(firId, 'disposal', newValue);
+                      }}
+                      disabled={updating === firId}
+                    >
+                      <SelectTrigger className="h-8 w-20 text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Yes">Yes</SelectItem>
+                        <SelectItem value="No">No</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {fir.disposal?.status === 'Yes' && (
+                      <>
+                        <Input
+                          type="date"
+                          value={fir.disposal?.date ? (typeof fir.disposal.date === 'string' ? fir.disposal.date.split('T')[0] : new Date(fir.disposal.date).toISOString().split('T')[0]) : ''}
+                          onChange={(e) => {
+                            const newValue = { ...fir.disposal!, date: e.target.value };
+                            setLocalFirs(prev => prev.map(f =>
+                              f._id === fir._id ? { ...f, disposal: newValue } : f
+                            ));
+                            updateField(firId, 'disposal', newValue);
+                          }}
+                          className="h-7 w-full text-xs"
+                          disabled={updating === firId}
+                        />
+                        <Select
+                          value={fir.disposal?.disposalStatus || fir.disposalStatus || 'Registered'}
+                          onValueChange={(v) => {
+                            const newValue = { ...fir.disposal!, disposalStatus: v as 'Registered' | 'Chargesheeted' | 'Finalized' };
+                            setLocalFirs(prev => prev.map(f =>
+                              f._id === fir._id ? { ...f, disposal: newValue } : f
+                            ));
+                            updateField(firId, 'disposal', newValue);
+                          }}
+                          disabled={updating === firId}
+                        >
+                          <SelectTrigger className="h-7 w-full text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Registered">Registered</SelectItem>
+                            <SelectItem value="Chargesheeted">Chargesheeted</SelectItem>
+                            <SelectItem value="Finalized">Finalized</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </>
+                    )}
+                  </div>
+                </td>
+
+                {/* Disposal Status */}
+                <td className="px-3 py-2">
+                  <span className={cn(
+                    'inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold',
+                    fir.disposalStatus === 'Registered' && 'bg-amber-100 text-amber-800',
+                    fir.disposalStatus === 'Chargesheeted' && 'bg-blue-100 text-blue-800',
+                    fir.disposalStatus === 'Finalized' && 'bg-emerald-100 text-emerald-800'
+                  )}>
+                    {fir.disposalStatus}
+                  </span>
+                </td>
+
+                {/* Days Remaining */}
+                <td className={cn('px-3 py-2 font-semibold', (fir.daysRemaining ?? 0) < 0 && 'text-destructive')}>
+                  {fir.daysRemaining !== null && fir.daysRemaining !== undefined ? fir.daysRemaining : '-'}
+                </td>
+              </tr>
             );
           })}
           {localFirs.length === 0 && (

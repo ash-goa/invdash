@@ -68,7 +68,7 @@ export default function FIRModal({
   // Helper functions for police station hierarchy
   const getMainDivisionsForRegistration = () => {
     return POLICE_STATION_HIERARCHY.filter(
-      (district) => !district.isAssignedOnly
+      (district: any) => !district.isAssignedOnly
     ).map((district) => district.label);
   };
 
@@ -86,7 +86,7 @@ export default function FIRModal({
       const sub = district.subdivisions.find((s) => s.label === subdivision);
       return sub?.stations || [];
     } else {
-      return district?.stations || [];
+      return (district as any)?.stations || [];
     }
   };
 
@@ -97,7 +97,7 @@ export default function FIRModal({
 
   const getDirectStations = (mainDivision: string) => {
     const district = POLICE_STATION_HIERARCHY.find((d) => d.label === mainDivision);
-    return district?.stations || [];
+    return (district as any)?.stations || [];
   };
 
   const hasSingleStation = (mainDivision: string) => {
@@ -353,7 +353,7 @@ export default function FIRModal({
                               </SelectTrigger>
                               <SelectContent>
                                 {getStations(selectedMainDivRegistration, selectedSubdivisionRegistration).map(
-                                  (station) => (
+                                  (station: any) => (
                                     <SelectItem key={station} value={station}>
                                       {station}
                                     </SelectItem>
@@ -378,7 +378,7 @@ export default function FIRModal({
                                 <SelectValue placeholder="Station" />
                               </SelectTrigger>
                               <SelectContent>
-                                {getDirectStations(selectedMainDivRegistration).map((station) => (
+                                {getDirectStations(selectedMainDivRegistration).map((station: any) => (
                                   <SelectItem key={station} value={station}>
                                     {station}
                                   </SelectItem>
